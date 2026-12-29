@@ -529,11 +529,18 @@
   <script>
     let chimeEnabled = false;
     let lastBoxSummary = "";
+    let audioCtx = null;
 
     function playChiptuneJingle() {
       if (!chimeEnabled) return;
       try {
-        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume();
+        }
+        const ctx = audioCtx;
         const notes = [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25];
         let t = ctx.currentTime;
         notes.forEach((freq) => {
@@ -587,7 +594,7 @@
             <div>${escapeHtml(f.roast)}</div>
             <div style="font-size:0.78rem;color:#164b35;margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
               <span><strong>Fix:</strong> ${escapeHtml(f.suggested_action)}</span>
-              ${f.verdict !== "NICE" ? `<button class="btn btn-gold btn-small" style="padding:3px 8px;font-size:0.72rem;" data-stamp-id="${escapeHtml(f.id)}" data-stamp-verdict="${escapeHtml(f.verdict)}" data-stamp-action="${escapeHtml(f.suggested_action)}">Stamp Box Comment</button>` : ""}
+              ${f.verdict !== "NICE" ? `<button class="btn btn-gold btn-small" style="padding:3px 8px;font-size:0.72rem;" data-stamp-id="${escapeHtml(f.id)}" data-stamp-verdict="${escapeHtml(f.verdict)}" data-stamp-action="${escapeHtml(f.suggested_action)}">Stamp Verdict to Box</button>` : ""}
             </div>
           </td>
         </tr>
@@ -597,6 +604,17 @@
     function renderGithubAudit(a) {
       if (!a) return;
       const tbody = document.getElementById("gh-tbody");
+      if (!a.items || !a.items.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td><span class="stamp stamp-NICE">NICE</span></td>
+            <td><strong>${escapeHtml(a.source)}</strong><div>0 open issues across recently updated repos</div></td>
+            <td style="white-space:nowrap;">0d</td>
+            <td>Squeaky-clean issue tracker: no stale ghost issues or exposed secret tickets found!</td>
+          </tr>
+        `;
+        return;
+      }
       tbody.innerHTML = a.items.map((it) => `
         <tr>
           <td><span class="stamp stamp-${escapeHtml(it.verdict)}">${escapeHtml(it.verdict)}</span></td>
@@ -640,7 +658,7 @@
         <div class="conn-tile">
           <div><span class="status-dot dot-${escapeHtml(c.match)}"></span><strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.match)})</div>
           <div style="font-size:0.74rem;color:#5c4b3d;margin-top:4px;word-break:break-all;">
-            ${c.gateway_base_url ? escapeHtml(c.gateway_base_url) : escapeHtml(c.next_step || "Not attached")}
+            ${c.gateway_base_url ? escapeHtml(c.gateway_base_url) : "Optional Sprites 2 Connector (not attached)"}
           </div>
         </div>
       `).join("");

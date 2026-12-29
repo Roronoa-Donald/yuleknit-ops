@@ -140,7 +140,7 @@ def discover_connectors() -> Dict[str, Any]:
                 )
         for c in data.get("available", []):
             name = (c.get("provider") or c.get("name") or "").lower()
-            if name and name not in discovered:
+            if name in ("box", "github", "deepgram", "pinecone") and name not in discovered:
                 discovered[name] = ConnectorStatus(
                     name=name,
                     match="available",
@@ -265,6 +265,23 @@ def call_box_add_comment(
     )
 
 
+def call_box_update_description(
+    gateway_base_url: str,
+    file_id: str,
+    description: str,
+) -> Dict[str, Any]:
+    """Stamp verdict into a Box file's description via PUT /2.0/files/{id} (root_readwrite scope)."""
+    base = gateway_base_url.rstrip("/")
+    payload = json.dumps({"description": description[:255]}).encode("utf-8")
+    return _http_json(
+        f"{base}/2.0/files/{urllib.parse.quote(str(file_id))}",
+        method="PUT",
+        body=payload,
+        headers={"Content-Type": "application/json"},
+        timeout=10.0,
+    )
+
+
 def call_box_upload_report(
     gateway_base_url: str,
     folder_id: str,
@@ -283,7 +300,8 @@ def call_box_upload_report(
         f"\r\n--{boundary}--\r\n".encode("utf-8"),
     ]
     body = b"".join(parts)
-    upload_url = f"{base}/api/2.0/files/content"
+    # Official Fly.io Sprites 2 Box Connector gateway upload route
+    upload_url = f"{base}/upload/files/content"
     return _http_json(
         upload_url,
         method="POST",

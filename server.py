@@ -27,6 +27,7 @@ from connectors import (
     call_box_add_comment,
     call_box_create_folder,
     call_box_list_folder,
+    call_box_update_description,
     call_box_upload_report,
     call_github_issues,
     call_github_repos,
@@ -131,6 +132,22 @@ class YuleKnitHandler(BaseHTTPRequestHandler):
                 self._send_html(STATIC_INDEX.read_bytes())
             else:
                 self._send_json({"error": "index.html missing"}, status=500)
+            return
+
+        if path == "/favicon.ico":
+            svg = (
+                b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 18 18">'
+                b'<rect width="18" height="18" rx="3" fill="#78141a"/>'
+                b'<rect x="4" y="4" width="10" height="10" fill="#9f1d24"/>'
+                b'<rect x="4" y="7" width="10" height="3" fill="#164b35"/>'
+                b'<rect x="8" y="8" width="2" height="2" fill="#eab308"/>'
+                b"</svg>"
+            )
+            self.send_response(HTTPStatus.OK)
+            self.send_header("Content-Type", "image/svg+xml")
+            self.send_header("Content-Length", str(len(svg)))
+            self.end_headers()
+            self.wfile.write(svg)
             return
 
         if path == "/api/health":
@@ -240,7 +257,7 @@ class YuleKnitHandler(BaseHTTPRequestHandler):
                 snowglobe_box_entries(), "Snowglobe Demo Box Vault"
             )
             md_text = render_box_markdown_report(box_audit, sec)
-            filename = f"YuleKnit_NiceList_{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d_%H%M')}.md"
+            filename = f"YuleKnit_NiceList_{datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d_%H%M%S')}.md"
             conn_info = discover_connectors()
             box_conn = conn_info["connectors"].get("box", {})
             uploaded_live = False
@@ -255,7 +272,7 @@ class YuleKnitHandler(BaseHTTPRequestHandler):
                     append_gateway_log(
                         state,
                         "POST",
-                        f"{gw}/api/2.0/files/content",
+                        f"{gw}/upload/files/content",
                         f"201 CREATED ({filename})",
                         "LIVE_SPRITE_GATEWAY",
                     )
@@ -342,9 +359,42 @@ class YuleKnitHandler(BaseHTTPRequestHandler):
                     stamped_live = True
                     note = f"Stamped Box comment on file #{file_id} via /2.0/comments (0 keys in VM)."
                     append_gateway_log(state, "POST", f"{gw}/2.0/comments", f"201 OK (file #{file_id})", "LIVE_SPRITE_GATEWAY")
-                except Exception as exc:
-                    note = f"Box comment returned error: {exc}"
-                    append_gateway_log(state, "POST", f"{gw}/2.0/comments", f"ERR ({str(exc)[:40]})", "SNOWGLOBE_DEMO")
+                except Exception as cmt_exc:
+                    if hasattr(cmt_exc, "close"):
+                        try:
+                            cmt_exc.close()
+                        except Exception:
+                            pass
+                    # Fallback: upload a real verdict stamp file via /upload/files/content (whitelisted by Sprites 2 Box Gateway)
+                    try:
+                        ts_tag = datetime.datetime.now(datetime.timezone.utc).strftime("%H%M%S")
+                        stamp_name = f"YuleKnit_{verdict}_Stamp_{file_id}_{ts_tag}.md"
+                        stamp_md = (
+                            f"# YuleKnit Ops File Verdict Stamp\n\n"
+                            f"- Target Box File ID: `{file_id}`\n"
+                            f"- Verdict: **{verdict}**\n"
+                            f"- Recommended Fix: {action}\n"
+                            f"- Security Proof: 0 raw API keys inside Fly.io Sprite VM\n"
+                        )
+                        call_box_upload_report(gw, "0", stamp_name, stamp_md.encode("utf-8"))
+                        stamped_live = True
+                        note = f"Stamped {verdict} verdict note ({stamp_name}) directly into Box via /upload/files/content (0 keys in VM)."
+                        append_gateway_log(
+                            state,
+                            "POST",
+                            f"{gw}/upload/files/content",
+                            f"201 CREATED ({stamp_name})",
+                            "LIVE_SPRITE_GATEWAY",
+                        )
+                    except Exception as upload_exc:
+                        note = f"Box stamp returned error: {upload_exc}"
+                        append_gateway_log(
+                            state,
+                            "POST",
+                            f"{gw}/upload/files/content",
+                            f"ERR ({str(upload_exc)[:40]})",
+                            "LIVE_SPRITE_GATEWAY",
+                        )
             else:
                 note = f"Snowglobe preview: would POST /2.0/comments to Box file #{file_id}: {msg}"
                 append_gateway_log(

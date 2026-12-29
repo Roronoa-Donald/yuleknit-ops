@@ -178,9 +178,10 @@ def audit_box_entries(entries: List[Dict[str, Any]], source_label: str = "Box Va
             suggested_action = "Rotate keys & move credentials to Fly.io Sprites Connectors"
         if f["id"] in duplicate_ids:
             reasons.append("Exact SHA-1 duplicate of another file in this folder")
-            severity = "coal" if severity == "coal" else "naughty"
+            if severity != "coal":
+                severity = "naughty"
+                suggested_action = "Archive or delete duplicate copy"
             reclaimable_bytes += size
-            suggested_action = "Archive or delete duplicate copy"
         if CHAOS_FILENAME_RE.search(name):
             reasons.append("Chaotic naming pattern (FINAL/Copy/temp): hard to automate")
             if severity == "nice":

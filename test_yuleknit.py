@@ -16,6 +16,7 @@ import os
 import tempfile
 import threading
 import unittest
+from unittest import mock
 import urllib.request
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -113,7 +114,7 @@ class MockSpritesGatewayHandler(BaseHTTPRequestHandler):
         self._record()
         length = int(self.headers.get("Content-Length", "0") or "0")
         _ = self.rfile.read(length) if length > 0 else b""
-        if self.path == "/gw/box/api/2.0/files/content":
+        if self.path in ("/gw/box/upload/files/content", "/gw/box/api/2.0/files/content"):
             if self.__class__.fail_upload:
                 self._json({"error": "upload host not routed"}, status=HTTPStatus.NOT_FOUND)
                 return
@@ -192,52 +193,55 @@ class TestYuleKnitOps(unittest.TestCase):
             os.environ.pop("BOX_ACCESS_TOKEN", None)
 
     def test_snowglobe_server_and_disk_persistence(self):
-        srv = server.create_server("127.0.0.1", 0)
-        port = srv.server_address[1]
-        t = threading.Thread(target=srv.serve_forever, daemon=True)
-        t.start()
-        try:
-            code, html = _req(f"http://127.0.0.1:{port}/")
-            self.assertEqual(code, 200)
-            self.assertIn("YuleKnit Ops", html)
+        # Simulate running locally outside a Fly.io Sprite (even when tests run inside a live Sprite VM)
+        with mock.patch.object(connectors, "is_running_on_sprite", return_value=False), \
+             mock.patch.object(connectors.shutil, "which", return_value=None):
+            srv = server.create_server("127.0.0.1", 0)
+            port = srv.server_address[1]
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            try:
+                code, html = _req(f"http://127.0.0.1:{port}/")
+                self.assertEqual(code, 200)
+                self.assertIn("YuleKnit Ops", html)
 
-            code, st = _req(f"http://127.0.0.1:{port}/api/status")
-            self.assertEqual(code, 200)
-            self.assertEqual(st["connectors_info"]["mode"], "SNOWGLOBE_DEMO")
-            self.assertEqual(st["state"]["boot_count"], 1)
+                code, st = _req(f"http://127.0.0.1:{port}/api/status")
+                self.assertEqual(code, 200)
+                self.assertEqual(st["connectors_info"]["mode"], "SNOWGLOBE_DEMO")
+                self.assertEqual(st["state"]["boot_count"], 1)
 
-            code, box_res = _req(f"http://127.0.0.1:{port}/api/audit/box", "POST", {"folder_id": "0"})
-            self.assertEqual(code, 200)
-            self.assertEqual(box_res["audit"]["total_files"], 7)
+                code, box_res = _req(f"http://127.0.0.1:{port}/api/audit/box", "POST", {"folder_id": "0"})
+                self.assertEqual(code, 200)
+                self.assertEqual(box_res["audit"]["total_files"], 7)
 
-            code, stamp_res = _req(
-                f"http://127.0.0.1:{port}/api/box/stamp-comment",
-                "POST",
-                {"file_id": "90103", "verdict": "COAL", "suggested_action": "Rotate keys"},
-            )
-            self.assertEqual(code, 200)
-            self.assertTrue(stamp_res["ok"])
+                code, stamp_res = _req(
+                    f"http://127.0.0.1:{port}/api/box/stamp-comment",
+                    "POST",
+                    {"file_id": "90103", "verdict": "COAL", "suggested_action": "Rotate keys"},
+                )
+                self.assertEqual(code, 200)
+                self.assertTrue(stamp_res["ok"])
 
-            code, md = _req(f"http://127.0.0.1:{port}/api/report.md")
-            self.assertEqual(code, 200)
-            self.assertIn("# YuleKnit Ops - Box Nice List Audit Report", md)
-        finally:
-            srv.shutdown()
-            srv.server_close()
+                code, md = _req(f"http://127.0.0.1:{port}/api/report.md")
+                self.assertEqual(code, 200)
+                self.assertIn("# YuleKnit Ops - Box Nice List Audit Report", md)
+            finally:
+                srv.shutdown()
+                srv.server_close()
 
-        # Simulate Sprite sleep & wake (new server process reading same persistent disk)
-        srv2 = server.create_server("127.0.0.1", 0)
-        port2 = srv2.server_address[1]
-        t2 = threading.Thread(target=srv2.serve_forever, daemon=True)
-        t2.start()
-        try:
-            code, health = _req(f"http://127.0.0.1:{port2}/api/health")
-            self.assertEqual(code, 200)
-            self.assertEqual(health["boot_count"], 2)
-            self.assertEqual(health["audits_run"], 1)
-        finally:
-            srv2.shutdown()
-            srv2.server_close()
+            # Simulate Sprite sleep & wake (new server process reading same persistent disk)
+            srv2 = server.create_server("127.0.0.1", 0)
+            port2 = srv2.server_address[1]
+            t2 = threading.Thread(target=srv2.serve_forever, daemon=True)
+            t2.start()
+            try:
+                code, health = _req(f"http://127.0.0.1:{port2}/api/health")
+                self.assertEqual(code, 200)
+                self.assertEqual(health["boot_count"], 2)
+                self.assertEqual(health["audits_run"], 1)
+            finally:
+                srv2.shutdown()
+                srv2.server_close()
 
     def test_live_sprites_gateway_zero_auth_headers_and_box_write_fallback(self):
         MockSpritesGatewayHandler.received_auth_headers = []
@@ -256,47 +260,48 @@ class TestYuleKnitOps(unittest.TestCase):
         app_thread = threading.Thread(target=app_srv.serve_forever, daemon=True)
         app_thread.start()
 
-        try:
-            code, st = _req(f"http://127.0.0.1:{app_port}/api/status")
-            self.assertEqual(code, 200)
-            self.assertEqual(st["connectors_info"]["mode"], "LIVE_SPRITE_GATEWAY")
-            self.assertEqual(st["connectors_info"]["connectors"]["box"]["match"], "connected")
-            self.assertEqual(st["connectors_info"]["connectors"]["github"]["match"], "connected")
+        with mock.patch.object(connectors.shutil, "which", return_value=None):
+            try:
+                code, st = _req(f"http://127.0.0.1:{app_port}/api/status")
+                self.assertEqual(code, 200)
+                self.assertEqual(st["connectors_info"]["mode"], "LIVE_SPRITE_GATEWAY")
+                self.assertEqual(st["connectors_info"]["connectors"]["box"]["match"], "connected")
+                self.assertEqual(st["connectors_info"]["connectors"]["github"]["match"], "connected")
 
-            # Live Box audit
-            code, box_res = _req(f"http://127.0.0.1:{app_port}/api/audit/box", "POST", {"folder_id": "0"})
-            self.assertEqual(code, 200)
-            self.assertEqual(box_res["audit"]["total_files"], 2)
-            self.assertEqual(box_res["audit"]["secret_risk_count"], 1)
+                # Live Box audit
+                code, box_res = _req(f"http://127.0.0.1:{app_port}/api/audit/box", "POST", {"folder_id": "0"})
+                self.assertEqual(code, 200)
+                self.assertEqual(box_res["audit"]["total_files"], 2)
+                self.assertEqual(box_res["audit"]["secret_risk_count"], 1)
 
-            # Live Box wrap-report -> upload returns 404 -> falls back to /2.0/folders (409 reused)
-            code, wrap_res = _req(f"http://127.0.0.1:{app_port}/api/box/wrap-report", "POST", {"folder_id": "0"})
-            self.assertEqual(code, 200)
-            self.assertTrue(wrap_res["uploaded_live"])
-            self.assertIn("reused existing", wrap_res["note"])
+                # Live Box wrap-report -> upload returns 404 -> falls back to /2.0/folders (409 reused)
+                code, wrap_res = _req(f"http://127.0.0.1:{app_port}/api/box/wrap-report", "POST", {"folder_id": "0"})
+                self.assertEqual(code, 200)
+                self.assertTrue(wrap_res["uploaded_live"])
+                self.assertIn("reused existing", wrap_res["note"])
 
-            # Live Box comment stamp
-            code, cmt_res = _req(
-                f"http://127.0.0.1:{app_port}/api/box/stamp-comment",
-                "POST",
-                {"file_id": "501", "verdict": "COAL", "suggested_action": "Rotate keys"},
-            )
-            self.assertEqual(code, 200)
-            self.assertTrue(cmt_res["stamped_live"])
+                # Live Box comment stamp
+                code, cmt_res = _req(
+                    f"http://127.0.0.1:{app_port}/api/box/stamp-comment",
+                    "POST",
+                    {"file_id": "501", "verdict": "COAL", "suggested_action": "Rotate keys"},
+                )
+                self.assertEqual(code, 200)
+                self.assertTrue(cmt_res["stamped_live"])
 
-            # Live GitHub audit
-            code, gh_res = _req(f"http://127.0.0.1:{app_port}/api/audit/github", "POST", {})
-            self.assertEqual(code, 200)
-            self.assertEqual(gh_res["audit"]["total_issues"], 1)
-            self.assertEqual(gh_res["audit"]["items"][0]["verdict"], "COAL")
+                # Live GitHub audit
+                code, gh_res = _req(f"http://127.0.0.1:{app_port}/api/audit/github", "POST", {})
+                self.assertEqual(code, 200)
+                self.assertEqual(gh_res["audit"]["total_issues"], 1)
+                self.assertEqual(gh_res["audit"]["items"][0]["verdict"], "COAL")
 
-            # CRITICAL PROOF: Zero Authorization headers were ever sent from the Sprite VM!
-            self.assertEqual(MockSpritesGatewayHandler.received_auth_headers, [])
-        finally:
-            app_srv.shutdown()
-            app_srv.server_close()
-            gw_srv.shutdown()
-            gw_srv.server_close()
+                # CRITICAL PROOF: Zero Authorization headers were ever sent from the Sprite VM!
+                self.assertEqual(MockSpritesGatewayHandler.received_auth_headers, [])
+            finally:
+                app_srv.shutdown()
+                app_srv.server_close()
+                gw_srv.shutdown()
+                gw_srv.server_close()
 
 
 if __name__ == "__main__":
