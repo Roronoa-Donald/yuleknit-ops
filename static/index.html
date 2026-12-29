@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YuleKnit Ops - Ugly Holiday Sweater Agent for Fly.io Sprites 2</title>
+  <style>
+    :root {
+      --wool-red: #9f1d24;
+      --wool-red-dark: #6f1117;
+      --wool-green: #164b35;
+      --wool-green-bright: #1f6b4a;
+      --wool-cream: #f8eed8;
+      --wool-gold: #eab308;
+      --wool-ink: #1e1612;
+      --crt-bg: #0f1b16;
+      --crt-green: #6ee7b7;
+      --coal-red: #ff6b6b;
+      --tinsel: 1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Verdana", system-ui, sans-serif;
+      color: var(--wool-ink);
+      background-color: var(--wool-red-dark);
+      /* Hand-crafted knitted V-stitch wool texture in pure SVG data URI */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' fill='%2378141a'/%3E%3Cpath d='M2 4l4 8 4-8M14 4l4 8 4-8M2 16l4 8 4-8M14 16l4 8 4-8' stroke='%23991c23' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    body.tacky-max {
+      animation: sweaterPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes sweaterPulse {
+      0%, 100% { filter: saturate(1); }
+      50% { filter: saturate(1.25); }
+    }
+
+    /* Fair Isle knitted horizontal stripe */
+    .fair-isle-band {
+      height: 44px;
+      width: 100%;
+      background-color: var(--wool-green);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='44' viewBox='0 0 88 44'%3E%3Crect width='88' height='44' fill='%23164b35'/%3E%3Crect y='0' width='88' height='4' fill='%23eab308'/%3E%3Crect y='40' width='88' height='4' fill='%23eab308'/%3E%3C!-- Pixel snowflake --%3E%3Cg fill='%23f8eed8'%3E%3Crect x='18' y='10' width='4' height='24'/%3E%3Crect x='8' y='20' width='24' height='4'/%3E%3Crect x='12' y='14' width='4' height='4'/%3E%3Crect x='24' y='14' width='4' height='4'/%3E%3Crect x='12' y='26' width='4' height='4'/%3E%3Crect x='24' y='26' width='4' height='4'/%3E%3C/g%3E%3C!-- Pixel Fly.io Balloon --%3E%3Cg fill='%23eab308'%3E%3Crect x='58' y='8' width='12' height='4'/%3E%3Crect x='54' y='12' width='20' height='10'/%3E%3Crect x='58' y='22' width='12' height='4'/%3E%3Crect x='61' y='28' width='6' height='5' fill='%23f8eed8'/%3E%3C/g%3E%3C!-- Pixel key OUTSIDE badge --%3E%3Crect x='40' y='20' width='4' height='4' fill='%23ff6b6b'/%3E%3C/svg%3E");
+      border-top: 3px dashed var(--wool-cream);
+      border-bottom: 3px dashed var(--wool-cream);
+    }
+
+    /* Twinkling holiday lights */
+    .string-lights {
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 16px 4px;
+      background: linear-gradient(180deg, #0e2e20 0%, rgba(14,46,32,0) 100%);
+      position: relative;
+    }
+
+    .bulb {
+      width: 14px;
+      height: 18px;
+      border-radius: 50% 50% 45% 45%;
+      position: relative;
+      animation: twinkle 1.6s infinite alternate;
+      box-shadow: 0 0 12px currentColor;
+    }
+
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 4px;
+      width: 6px;
+      height: 5px;
+      background: #27272a;
+      border-radius: 2px;
+    }
+
+    .bulb:nth-child(4n+1) { background: #ef4444; color: #ef4444; animation-delay: 0s; }
+    .bulb:nth-child(4n+2) { background: #facc15; color: #facc15; animation-delay: 0.4s; }
+    .bulb:nth-child(4n+3) { background: #22c55e; color: #22c55e; animation-delay: 0.8s; }
+    .bulb:nth-child(4n+4) { background: #38bdf8; color: #38bdf8; animation-delay: 1.2s; }
+
+    @keyframes twinkle {
+      0% { opacity: 0.45; transform: scale(0.92); }
+      100% { opacity: 1; transform: scale(1.08); }
+    }
+
+    .lights-off .bulb { animation: none; opacity: 0.2; box-shadow: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 18px 48px;
+    }
+
+    /* Hero knitted patch */
+    .hero {
+      background: var(--wool-cream);
+      border: 5px solid var(--wool-green);
+      box-shadow: 0 0 0 4px var(--wool-gold), 0 14px 32px rgba(0, 0, 0, 0.42);
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .hero-title {
+      margin: 0;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      color: var(--wool-red-dark);
+      letter-spacing: 0.5px;
+      text-shadow: 2px 2px 0 rgba(234, 179, 8, 0.45);
+    }
+
+    .hero-sub {
+      margin: 6px 0 0;
+      color: #4b3a2f;
+      font-size: 0.98rem;
+      max-width: 640px;
+      line-height: 1.45;
+    }
+
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 2px solid var(--wool-green);
+      background: #fff;
+      color: var(--wool-green);
+    }
+
+    .pill.live { background: #dcfce7; color: #14532d; border-color: #15803d; }
+    .pill.demo { background: #fef9c3; color: #854d0e; border-color: #ca8a04; }
+
+    .btn {
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      border: 3px solid var(--wool-ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      box-shadow: 3px 3px 0 var(--wool-ink);
+    }
+
+    .btn:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--wool-ink); }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--wool-ink); }
+    .btn-red { background: var(--wool-red); color: var(--wool-cream); }
+    .btn-green { background: var(--wool-green); color: var(--wool-cream); }
+    .btn-gold { background: var(--wool-gold); color: var(--wool-ink); }
+    .btn-small { padding: 6px 11px; font-size: 0.8rem; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--wool-cream);
+      border: 4px solid var(--wool-green);
+      box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.75), 0 10px 24px rgba(0, 0, 0, 0.35);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .span-12 { grid-column: span 12; }
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-6 { grid-column: span 6; }
+
+    @media (max-width: 860px) {
+      .span-7, .span-5, .span-6 { grid-column: span 12; }
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 1.15rem;
+      color: var(--wool-red-dark);
+      border-bottom: 2px dashed var(--wool-green);
+      padding-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Zero-Key Security Proof Banner */
+    .proof-box {
+      background: var(--crt-bg);
+      color: var(--crt-green);
+      border: 3px solid var(--wool-gold);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .proof-badge {
+      display: inline-block;
+      background: #065f46;
+      color: #ecfdf5;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .proof-badge.warn {
+      background: #991b1b;
+      color: #fef2f2;
+    }
+
+    .connector-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .conn-tile {
+      background: #fff;
+      border: 2px solid #d6c5a3;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.83rem;
+    }
+
+    .conn-tile strong { text-transform: uppercase; color: var(--wool-green); }
+
+    .status-dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 5px;
+    }
+
+    .dot-connected { background: #16a34a; }
+    .dot-snowglobe { background: #eab308; }
+    .dot-available { background: #64748b; }
+    .dot-restricted { background: #dc2626; }
+
+    /* Table */
+    .ledger-table {
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 12px;
+      background: #fffdf7;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .ledger-table th {
+      background: var(--wool-green);
+      color: var(--wool-cream);
+      text-align: left;
+      padding: 8px 8px;
+    }
+
+    .ledger-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid #e7d9bc;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .stamp {
+      display: inline-block;
+      font-weight: 800;
+      font-size: 0.7rem;
+      padding: 3px 7px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      border: 2px solid currentColor;
+      transform: rotate(-3deg);
+      white-space: nowrap;
+    }
+
+    .stamp-NICE { color: #15803d; background: #dcfce7; }
+    .stamp-NAUGHTY { color: #b45309; background: #fef3c7; }
+    .stamp-COAL { color: #b91c1c; background: #fee2e2; }
+
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 12px 0;
+    }
+
+    .kpi-mini {
+      background: #fff;
+      border: 2px solid var(--wool-green);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .kpi-mini .val { font-size: 1.35rem; font-weight: 800; color: var(--wool-red-dark); }
+    .kpi-mini .lbl { font-size: 0.74rem; color: #5c4b3d; text-transform: uppercase; }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    input[type="text"] {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--wool-green);
+      font-family: inherit;
+      font-size: 0.88rem;
+      width: 110px;
+      background: #fff;
+    }
+
+    .crt-log {
+      background: var(--crt-bg);
+      color: #a7f3d0;
+      font-family: "Consolas", "Courier New", monospace;
+      font-size: 0.78rem;
+      padding: 12px;
+      border-radius: 10px;
+      border: 3px solid var(--wool-green);
+      max-height: 240px;
+      overflow-y: auto;
+    }
+
+    .log-line {
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(110, 231, 183, 0.25);
+    }
+
+    .cringe-meter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--wool-red);
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #dcfce7;
+      border: 2px solid #15803d;
+      color: #14532d;
+      font-size: 0.85rem;
+      font-weight: 600;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <div class="string-lights" id="string-lights" aria-hidden="true">
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+    <div class="bulb"></div><div class="bulb"></div><div class="bulb"></div><div class="bulb"></div>
+  </div>
+  <div class="fair-isle-band"></div>
+
+  <div class="container">
+    <header class="hero">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <!-- Hand-knitted pixel sweater crest SVG -->
+        <svg width="72" height="72" viewBox="0 0 18 18" shape-rendering="crispEdges" aria-hidden="true" style="flex-shrink:0;border:3px solid #164b35;border-radius:10px;background:#78141a;padding:4px;">
+          <rect x="4" y="2" width="10" height="2" fill="#f8eed8"/>
+          <rect x="2" y="4" width="14" height="4" fill="#164b35"/>
+          <rect x="1" y="6" width="3" height="6" fill="#9f1d24"/>
+          <rect x="14" y="6" width="3" height="6" fill="#9f1d24"/>
+          <rect x="4" y="4" width="10" height="11" fill="#9f1d24"/>
+          <rect x="4" y="7" width="10" height="3" fill="#164b35"/>
+          <rect x="6" y="8" width="2" height="1" fill="#eab308"/>
+          <rect x="10" y="8" width="2" height="1" fill="#eab308"/>
+          <rect x="8" y="5" width="2" height="1" fill="#f8eed8"/>
+          <rect x="8" y="11" width="2" height="2" fill="#eab308"/>
+          <rect x="4" y="14" width="10" height="2" fill="#f8eed8"/>
+        </svg>
+        <div>
+          <h1 class="hero-title">YuleKnit Ops &bull; Sweater Agent on Fly.io Sprites 2</h1>
+          <p class="hero-sub">
+            The gloriously tacky knitted holiday sweater that audits your <strong>Box Vault</strong> and <strong>GitHub Repos</strong>
+            through <strong>Sprites 2 Connectors</strong> while keeping <strong>0 raw API keys</strong> inside the VM.
+          </p>
+        </div>
+      </div>
+      <div class="controls-bar">
+        <span id="mode-pill" class="pill demo">Detecting Sprite...</span>
+        <div class="cringe-meter">
+          <label for="tacky-slider">Sweater Level:</label>
+          <input id="tacky-slider" type="range" min="1" max="3" value="2" />
+          <span id="tacky-label">Grandma's Attic</span>
+        </div>
+        <button class="btn btn-gold btn-small" id="btn-lights">Lights</button>
+        <button class="btn btn-green btn-small" id="btn-chime">8-Bit Jingle: OFF</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Box Vault Auditor (Partner Prize Target) -->
+      <section class="card span-7">
+        <h2>
+          <span>Box Vault &bull; Santa's Naughty-or-Nice File Elf</span>
+          <span style="font-size:0.78rem; color:#164b35;">Box Sprites Connector</span>
+        </h2>
+        <div class="action-row">
+          <label for="box-folder" style="font-size:0.85rem;font-weight:700;">Box Folder ID:</label>
+          <input id="box-folder" type="text" value="0" />
+          <button class="btn btn-red" id="btn-box-audit">Run Box Audit</button>
+          <button class="btn btn-green" id="btn-box-wrap">Gift-Wrap Report to Box</button>
+          <a class="btn btn-gold btn-small" href="/api/report.md" style="text-decoration:none;">Download .md</a>
+          <button class="btn btn-gold btn-small" id="btn-roast-voice">Read Roast Aloud</button>
+        </div>
+        <div id="wrap-toast" class="toast"></div>
+
+        <div class="kpi-strip" id="box-kpis">
+          <div class="kpi-mini"><div class="val" id="kpi-score">--%</div><div class="lbl">Nice Score</div></div>
+          <div class="kpi-mini"><div class="val" id="kpi-files">0</div><div class="lbl">Files Scanned</div></div>
+          <div class="kpi-mini"><div class="val" id="kpi-secrets">0</div><div class="lbl">Key Risks</div></div>
+          <div class="kpi-mini"><div class="val" id="kpi-reclaim">0 B</div><div class="lbl">Duplicate Waste</div></div>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width:94px;">Verdict</th>
+                <th style="width:33%;">File in Box</th>
+                <th style="width:66px;">Size</th>
+                <th>Elf Finding &amp; Fix</th>
+              </tr>
+            </thead>
+            <tbody id="box-tbody">
+              <tr><td colspan="4" style="text-align:center;color:#6b5848;">Click <strong>Run Box Audit</strong> to inspect your Box folder via the Sprites 2 Connector Gateway.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Zero-Key Proof & Sprites 2 Connectors -->
+      <aside class="card span-5">
+        <h2>
+          <span>No Keys Under the Tree (Sprites 2 Proof)</span>
+          <button class="btn btn-gold btn-small" id="btn-refresh">Re-check</button>
+        </h2>
+        <div class="proof-box" id="proof-box">
+          Checking Sprite environment for leaked credentials...
+        </div>
+
+        <div class="connector-grid" id="connector-grid"></div>
+
+        <h2 style="margin-top:18px;">Live Gateway Wiretap (Zero Auth Headers)</h2>
+        <div class="crt-log" id="gateway-log">
+          <div class="log-line">Waiting for first Sprites 2 Gateway request...</div>
+        </div>
+      </aside>
+
+      <!-- GitHub Connector Auditor -->
+      <section class="card span-12">
+        <h2>
+          <span>GitHub Connector &bull; Stale Issues &amp; Holiday Hygiene Ledger</span>
+          <button class="btn btn-green btn-small" id="btn-gh-audit">Audit GitHub Repos</button>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table class="ledger-table">
+            <thead>
+              <tr>
+                <th style="width:92px;">Verdict</th>
+                <th style="width:42%;">Repo / Issue</th>
+                <th style="width:70px;">Age</th>
+                <th>Elf Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="gh-tbody">
+              <tr><td colspan="4" style="text-align:center;color:#6b5848;">Click <strong>Audit GitHub Repos</strong> to scan open issues via the GitHub Sprites Connector.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="fair-isle-band"></div>
+
+  <script>
+    let chimeEnabled = false;
+    let lastBoxSummary = "";
+
+    function playChiptuneJingle() {
+      if (!chimeEnabled) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const notes = [659.25, 659.25, 659.25, 0, 659.25, 659.25, 659.25, 0, 659.25, 783.99, 523.25, 587.33, 659.25];
+        let t = ctx.currentTime;
+        notes.forEach((freq) => {
+          if (freq > 0) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "square";
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.04, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.14);
+          }
+          t += 0.15;
+        });
+      } catch (_) {}
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function renderGatewayLog(entries) {
+      const box = document.getElementById("gateway-log");
+      if (!entries || !entries.length) return;
+      box.innerHTML = entries.map((e) => `
+        <div class="log-line">
+          <div><strong>[${escapeHtml(e.ts)}] ${escapeHtml(e.method)}</strong> ${escapeHtml(e.endpoint)}</div>
+          <div style="color:#fde047;">Auth: ${escapeHtml(e.auth_header)} &rarr; ${escapeHtml(e.status)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderBoxAudit(a) {
+      if (!a) return;
+      document.getElementById("kpi-score").textContent = a.nice_score_pct + "%";
+      document.getElementById("kpi-files").textContent = a.total_files;
+      document.getElementById("kpi-secrets").textContent = a.secret_risk_count;
+      document.getElementById("kpi-reclaim").textContent = a.reclaimable_human;
+      lastBoxSummary = `Ho ho hold on! YuleKnit audited ${a.total_files} files in Box. Nice score: ${a.nice_score_pct} percent. ${a.naughty_count} naughty files caught, including ${a.secret_risk_count} potential credential files.`;
+
+      const tbody = document.getElementById("box-tbody");
+      tbody.innerHTML = a.findings.map((f) => `
+        <tr>
+          <td><span class="stamp stamp-${escapeHtml(f.verdict)}">${escapeHtml(f.verdict)}</span></td>
+          <td><strong>${escapeHtml(f.name)}</strong><div style="font-size:0.75rem;color:#6b5848;">ID: ${escapeHtml(f.id)}</div></td>
+          <td style="white-space:nowrap;">${escapeHtml(f.size_human)}</td>
+          <td>
+            <div>${escapeHtml(f.roast)}</div>
+            <div style="font-size:0.78rem;color:#164b35;margin-top:4px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <span><strong>Fix:</strong> ${escapeHtml(f.suggested_action)}</span>
+              ${f.verdict !== "NICE" ? `<button class="btn btn-gold btn-small" style="padding:3px 8px;font-size:0.72rem;" data-stamp-id="${escapeHtml(f.id)}" data-stamp-verdict="${escapeHtml(f.verdict)}" data-stamp-action="${escapeHtml(f.suggested_action)}">Stamp Box Comment</button>` : ""}
+            </div>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function renderGithubAudit(a) {
+      if (!a) return;
+      const tbody = document.getElementById("gh-tbody");
+      tbody.innerHTML = a.items.map((it) => `
+        <tr>
+          <td><span class="stamp stamp-${escapeHtml(it.verdict)}">${escapeHtml(it.verdict)}</span></td>
+          <td><strong>${escapeHtml(it.repo)} #${escapeHtml(it.number)}</strong><div>${escapeHtml(it.title)}</div></td>
+          <td style="white-space:nowrap;">${escapeHtml(it.age_days)}d</td>
+          <td>${escapeHtml(it.roast)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function refreshStatus() {
+      const res = await fetch("/api/status");
+      const data = await res.json();
+      const ci = data.connectors_info;
+      const sec = data.security_proof;
+      const st = data.state;
+
+      const pill = document.getElementById("mode-pill");
+      if (ci.mode === "LIVE_SPRITE_GATEWAY") {
+        pill.className = "pill live";
+        pill.textContent = "LIVE ON FLY.IO SPRITE";
+      } else {
+        pill.className = "pill demo";
+        pill.textContent = "SNOWGLOBE DEMO MODE (LOCAL)";
+      }
+
+      const badgeClass = sec.raw_keys_found > 0 ? "proof-badge warn" : "proof-badge";
+      const flaggedLine = sec.flagged_vars && sec.flagged_vars.length
+        ? `<div style="color:#fca5a5;">Flagged env names (values hidden): <strong>${escapeHtml(sec.flagged_vars.join(", "))}</strong></div>`
+        : "";
+      document.getElementById("proof-box").innerHTML = `
+        <span class="${badgeClass}">${escapeHtml(sec.verdict)}</span>
+        <div>Env vars scanned: <strong>${sec.env_vars_checked}</strong> | Raw API keys in VM: <strong>${sec.raw_keys_found}</strong></div>
+        <div>Persistent disk wakes: <strong>${st.boot_count}</strong> | Audits persisted: <strong>${st.audits_run}</strong></div>
+        ${flaggedLine}
+        <div style="color:#fde047;margin-top:4px;">${escapeHtml(sec.proof_note)}</div>
+      `;
+
+      const grid = document.getElementById("connector-grid");
+      grid.innerHTML = Object.values(ci.connectors).map((c) => `
+        <div class="conn-tile">
+          <div><span class="status-dot dot-${escapeHtml(c.match)}"></span><strong>${escapeHtml(c.name)}</strong> (${escapeHtml(c.match)})</div>
+          <div style="font-size:0.74rem;color:#5c4b3d;margin-top:4px;word-break:break-all;">
+            ${c.gateway_base_url ? escapeHtml(c.gateway_base_url) : escapeHtml(c.next_step || "Not attached")}
+          </div>
+        </div>
+      `).join("");
+
+      if (st.last_box_audit) renderBoxAudit(st.last_box_audit);
+      if (st.last_github_audit) renderGithubAudit(st.last_github_audit);
+      if (st.gateway_log && st.gateway_log.length) renderGatewayLog(st.gateway_log);
+      return data;
+    }
+
+    async function runBoxAudit(playSound) {
+      const folderId = document.getElementById("box-folder").value.trim() || "0";
+      const res = await fetch("/api/audit/box", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder_id: folderId }),
+      });
+      const data = await res.json();
+      renderBoxAudit(data.audit);
+      renderGatewayLog(data.gateway_log);
+      if (playSound) playChiptuneJingle();
+    }
+
+    async function runGithubAudit(playSound) {
+      const res = await fetch("/api/audit/github", { method: "POST" });
+      const data = await res.json();
+      renderGithubAudit(data.audit);
+      renderGatewayLog(data.gateway_log);
+      if (playSound) playChiptuneJingle();
+    }
+
+    document.getElementById("btn-box-audit").addEventListener("click", () => runBoxAudit(true));
+
+    document.getElementById("box-tbody").addEventListener("click", async (ev) => {
+      const btn = ev.target.closest("button[data-stamp-id]");
+      if (!btn) return;
+      const res = await fetch("/api/box/stamp-comment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          file_id: btn.getAttribute("data-stamp-id"),
+          verdict: btn.getAttribute("data-stamp-verdict"),
+          suggested_action: btn.getAttribute("data-stamp-action"),
+        }),
+      });
+      const data = await res.json();
+      const toast = document.getElementById("wrap-toast");
+      toast.style.display = "block";
+      toast.textContent = data.note;
+      renderGatewayLog(data.gateway_log);
+      playChiptuneJingle();
+    });
+
+    document.getElementById("btn-box-wrap").addEventListener("click", async () => {
+      const folderId = document.getElementById("box-folder").value.trim() || "0";
+      const res = await fetch("/api/box/wrap-report", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ folder_id: folderId }),
+      });
+      const data = await res.json();
+      const toast = document.getElementById("wrap-toast");
+      toast.style.display = "block";
+      toast.textContent = data.note;
+      renderGatewayLog(data.gateway_log);
+      playChiptuneJingle();
+    });
+
+    document.getElementById("btn-gh-audit").addEventListener("click", () => runGithubAudit(true));
+
+    document.getElementById("btn-roast-voice").addEventListener("click", () => {
+      const msg = lastBoxSummary || "Run the Box audit first so Santa can roast your duplicate spreadsheets!";
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(msg);
+        u.pitch = 0.85;
+        u.rate = 0.98;
+        window.speechSynthesis.speak(u);
+      }
+    });
+
+    document.getElementById("btn-refresh").addEventListener("click", refreshStatus);
+
+    document.getElementById("btn-lights").addEventListener("click", () => {
+      document.getElementById("string-lights").classList.toggle("lights-off");
+    });
+
+    document.getElementById("btn-chime").addEventListener("click", (ev) => {
+      chimeEnabled = !chimeEnabled;
+      ev.target.textContent = chimeEnabled ? "8-Bit Jingle: ON" : "8-Bit Jingle: OFF";
+      if (chimeEnabled) playChiptuneJingle();
+    });
+
+    // Snowfall canvas tied to Sweater Level slider
+    let snowDensity = 45;
+    const canvas = document.getElementById("snow-canvas");
+    const ctx = canvas.getContext("2d");
+    let flakes = [];
+
+    function resizeSnow() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeSnow);
+    resizeSnow();
+
+    function seedFlakes() {
+      flakes = Array.from({ length: snowDensity }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1.2,
+        vy: Math.random() * 1.2 + 0.4,
+        vx: (Math.random() - 0.5) * 0.6,
+      }));
+    }
+    seedFlakes();
+
+    function tickSnow() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = "rgba(255, 250, 240, 0.72)";
+      flakes.forEach((f) => {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+        f.y += f.vy;
+        f.x += f.vx;
+        if (f.y > canvas.height) { f.y = -4; f.x = Math.random() * canvas.width; }
+      });
+      requestAnimationFrame(tickSnow);
+    }
+    tickSnow();
+
+    document.getElementById("tacky-slider").addEventListener("input", (e) => {
+      const v = Number(e.target.value);
+      const lbl = document.getElementById("tacky-label");
+      document.body.classList.toggle("tacky-max", v === 3);
+      if (v === 1) { lbl.textContent = "Cozy Cardigan"; snowDensity = 12; }
+      else if (v === 2) { lbl.textContent = "Grandma's Attic"; snowDensity = 45; }
+      else { lbl.textContent = "MAX TACKY 1994"; snowDensity = 130; }
+      seedFlakes();
+    });
+
+    // Boot: load status & sequentially populate any missing audits (preserving Sprite disk persistence)
+    refreshStatus().then(async (data) => {
+      if (!data.state || !data.state.last_box_audit) {
+        await runBoxAudit(false);
+      }
+      if (!data.state || !data.state.last_github_audit) {
+        await runGithubAudit(false);
+      }
+      await refreshStatus();
+    });
+  </script>
+</body>
+</html>
